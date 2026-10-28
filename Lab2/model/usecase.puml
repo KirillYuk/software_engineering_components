@@ -1,0 +1,45 @@
+@startuml
+left to right direction
+skinparam shadowing false
+skinparam linetype ortho
+skinparam ArrowColor #4A5568
+skinparam ActorBorderColor #2D3748
+skinparam ActorFontColor #1A202C
+skinparam UsecaseBorderColor #2B6CB0
+skinparam UsecaseBackgroundColor #EBF8FF
+skinparam UsecaseFontColor #1A202C
+skinparam RectangleBorderColor #2D3748
+skinparam RectangleBackgroundColor #F7FAFC
+skinparam RectangleFontColor #1A202C
+
+actor User
+actor Customer
+
+User <|-- Customer
+
+User -[hidden]down- Customer
+
+rectangle "Система бронювання квитків" as TicketSystem {
+    usecase "UC-01\nПерегляд подій та\nсхеми залу" as UC01
+    usecase "UC-02\nСтворення\nбронювання" as UC02
+    usecase "UC-03\nОплата\nбронювання" as UC03
+    usecase "UC-04\nОтримання\nквитка" as UC04
+    usecase "UC-05\nСкасування протермінованого\nбронювання" as UC05
+
+    UC01 -[hidden]right- UC02
+    UC02 -[hidden]right- UC03
+    UC03 -[hidden]right- UC04
+    UC02 -[hidden]down- UC05
+
+    UC04 ..> UC03 : <<extend>>
+}
+
+User -right-> UC01
+Customer -right-> UC02
+Customer -right-> UC03
+Customer -right-> UC04
+
+note right of UC04: Умова розширення:\nоплату успішно підтверджено
+note right of UC05: Умова:\nбронювання не оплачено\nпротягом 15 хвилин
+
+@enduml
