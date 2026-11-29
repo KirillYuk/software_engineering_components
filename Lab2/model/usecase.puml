@@ -20,26 +20,27 @@ User <|-- Customer
 User -[hidden]down- Customer
 
 rectangle "Система бронювання квитків" as TicketSystem {
-    usecase "UC-01\nПерегляд подій та\nсхеми залу" as UC01
+    usecase "UC-01\nПерегляд подій та\nвибір місця" as UC01
     usecase "UC-02\nСтворення\nбронювання" as UC02
     usecase "UC-03\nОплата\nбронювання" as UC03
     usecase "UC-04\nОтримання\nквитка" as UC04
-    usecase "UC-05\nСкасування протермінованого\nбронювання" as UC05
+    usecase "UC-05\nПовторна спроба\nоплати" as UC05
 
     UC01 -[hidden]right- UC02
     UC02 -[hidden]right- UC03
     UC03 -[hidden]right- UC04
-    UC02 -[hidden]down- UC05
+    UC03 -[hidden]down- UC05
 
-    UC04 ..> UC03 : <<extend>>
+    UC05 ..> UC03 : <<extend>>
+    UC02 ..> UC01 : <<include>>
 }
 
 User -right-> UC01
 Customer -right-> UC02
 Customer -right-> UC03
 Customer -right-> UC04
+Customer -right-> UC05
 
-note right of UC04: Умова розширення:\nоплату успішно підтверджено
-note right of UC05: Умова:\nбронювання не оплачено\nпротягом 15 хвилин
+note right of UC05: Попередній платіж відхилено;\nBooking має статус Pending;\n15 хвилин ще не минули
 
 @enduml
