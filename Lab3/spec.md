@@ -23,6 +23,8 @@
 
 ### S-02 — успішна оплата
 
+Передумови: Customer ідентифікований; Booking має статус Pending, пов’язаний з Event і вибраним Seat; ціна для Booking зафіксована.
+
 Кроки: `Customer` передає дані оплати; `Booking` підтверджує `Pending`; `Payment Service` повертає `paymentConfirmed`; система створює фінальний `Payment`, видає `Ticket` і повертає результат Customer. Альтернативна гілка `paymentRejected` залишає `Booking` у `Pending` без `Payment` і `Ticket`.
 
 Діаграма: [sequence-s02.mmd](model/sequence-s02.mmd), render: [sequence-s02.svg](model/sequence-s02.svg).
@@ -31,6 +33,8 @@
 
 ### S-04 — відхилена оплата
 
+Передумови: Customer ідентифікований; Booking має статус Pending і пов’язаний із вільним місцем.
+
 Кроки: `Customer` передає оплату; `Booking` підтверджує `Pending`; `Payment Service` повертає `paymentRejected`; `Booking` зберігає `Pending`; `Payment` і `Ticket` не створюються. Гілка `paymentConfirmed` показана лише як коротке успішне завершення.
 
 Діаграма: [sequence-s04.mmd](model/sequence-s04.mmd), render: [sequence-s04.svg](model/sequence-s04.svg).
@@ -38,6 +42,8 @@
 Вимоги: `FR-07`, `FR-08`; бізнес-правила 7, 9 Lab2.
 
 ### S-05 — повторна оплата
+
+Передумови: Customer ідентифікований; Booking має статус Pending; попередній платіж відхилено; від створення Booking не минуло 15 хвилин.
 
 Кроки: `Customer` повторно ініціює оплату; `Booking` повертає `paymentWindowResult`; якщо бронювання `Pending` і йому менше 15 хвилин, створюються фінальні `Payment` і `Ticket`; якщо таймаут завершено, повертається `retryPaymentRejected(timeoutExpired)`.
 
