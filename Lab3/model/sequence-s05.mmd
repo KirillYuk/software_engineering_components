@@ -1,0 +1,42 @@
+sequenceDiagram
+    autonumber
+    actor Customer
+    participant PaymentController
+    participant Booking
+    participant PaymentService as "Payment Service"
+    participant Payment
+    participant Ticket
+
+    Note over PaymentController,Booking: Previous payment rejection is a Gherkin precondition
+    Note over Booking,Ticket: amount seatId and unitPrice are message data and Lab1 price and Booking-Seat representation are unresolved
+
+    Customer->>PaymentController: retryPayment(bookingId, amount, seatId, unitPrice)
+    activate PaymentController
+    PaymentController->>Booking: validatePending(bookingId)
+    activate Booking
+    Booking-->>PaymentController: pendingConfirmed
+    PaymentController->>Booking: checkPaymentWindow(bookingId, createdAt)
+    Booking-->>PaymentController: paymentWindowResult
+
+    alt Booking is Pending and age is less than 15 minutes
+        PaymentController->>PaymentService: processPayment(bookingId, amount)
+        activate PaymentService
+        PaymentService-->>PaymentController: paymentConfirmed
+        deactivate PaymentService
+
+        PaymentController->>Payment: createFinalPayment(bookingId, amount)
+        activate Payment
+        Payment-->>PaymentController: paymentCreated(paymentId)
+        deactivate Payment
+
+        PaymentController->>Ticket: issueTicket(bookingId, seatId, unitPrice)
+        activate Ticket
+        Ticket-->>PaymentController: ticketIssued(ticketId)
+        deactivate Ticket
+
+        PaymentController-->>Customer: retryPaymentCompleted(ticketId)
+    else timeout expired
+        PaymentController-->>Customer: retryPaymentRejected(timeoutExpired)
+    end
+    deactivate Booking
+    deactivate PaymentController

@@ -1,0 +1,42 @@
+sequenceDiagram
+    autonumber
+    actor Customer
+    participant PaymentController
+    participant Booking
+    participant PaymentService as "Payment Service"
+    participant Payment
+    participant Ticket
+
+    Note over PaymentController,Booking: amount, seatId and unitPrice are message data from the scenario context.
+    Note over Booking,Ticket: Lab1 does not model fixed Booking price or a Booking-Seat link.
+
+    Customer->>PaymentController: payBooking(bookingId, amount, seatId, unitPrice)
+    activate PaymentController
+    PaymentController->>Booking: validatePending(bookingId)
+    activate Booking
+    Booking-->>PaymentController: pendingConfirmed
+
+    PaymentController->>PaymentService: processPayment(bookingId, amount)
+    activate PaymentService
+
+    alt paymentConfirmed
+        PaymentService-->>PaymentController: paymentConfirmed
+        PaymentController->>Payment: createFinalPayment(bookingId, amount)
+        activate Payment
+        Payment-->>PaymentController: paymentCreated(paymentId)
+        deactivate Payment
+
+        PaymentController->>Ticket: issueTicket(bookingId, seatId, unitPrice)
+        activate Ticket
+        Ticket-->>PaymentController: ticketIssued(ticketId)
+        deactivate Ticket
+
+        PaymentController-->>Customer: paymentCompleted(ticketId)
+    else paymentRejected
+        PaymentController->>Booking: keepPendingStatus(bookingId)
+        Booking-->>PaymentController: pendingPreserved
+        PaymentController-->>Customer: paymentFailed()
+    end
+    deactivate PaymentService
+    deactivate Booking
+    deactivate PaymentController
