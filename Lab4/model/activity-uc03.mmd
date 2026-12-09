@@ -21,11 +21,11 @@ flowchart TD
         sendPayment["processPayment(bookingId, amount)"]
         responseConfirmed["paymentConfirmed"]
         responseRejected["paymentRejected"]
-        responseNoReply["Відповідь не отримана"]
+        responseNoReply["Відповідь не отримана (proposed, not defined in Lab2)"]
         keepPendingNoResponse["keep booking pending"]
         unresolved["payment status unresolved"]
         keepPendingRejected["keepPendingStatus(bookingId)"]
-        successType{Тип оплати?}
+        successType{Тип оплати для повідомлення Customer?}
     end
 
     subgraph booking[Booking]
