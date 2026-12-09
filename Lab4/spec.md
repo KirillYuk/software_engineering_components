@@ -16,8 +16,6 @@ UC-03 "Оплат бронювання"
 
 Payment та Ticket показані я дії створення а не як окремі учасники
 
-
-
 ## Основний процес
 
 1. Початок процесу
@@ -31,6 +29,22 @@ Payment та Ticket показані я дії створення а не як �
 9. Після join Customer отримує повідомлення про успішну оплату
 10. При відхиленні Booking залишається Pending, а Customer отримує повідомлення про помилку
 11. Якщо відповіді Payment Service немає, Payment і Ticket не створюються, а результат позначається як unresolved
+
+## Повідомлення та реакції
+
+|Повідомлення|Відправник|Отримувач|Реакція|
+|---|---|---|---|
+|payBooking()|Customer|PaymentController|Початок initial payment|
+|retryPayment()|Customer|PaymentController|Початок retry payment|
+|validatePending()|PaymentController|Booking|Перевірка статусу Pending|
+|checkPaymentWindow()|PaymentController|Booking|Перевірка обмеження 15 хвилин|
+|processPayment()|PaymentController|Payment Service|Обробка платежу|
+|paymentConfirmed|Payment Service|PaymentController|Створення Payment і Ticket|
+|paymentRejected|Payment Service|PaymentController|Booking залишається Pending|
+|paymentCompleted()|PaymentController|Customer|Повідомлення про успішну оплату|
+|paymentFailed()|PaymentController|Customer|Повідомлення про відхилену оплату|
+
+Якщо Payment Service не відповідає, Payment і Ticket не створюються, Booking залишається Pending, а результат позначається як `unresolved`. Це запропонована технічна поведінка, якої немає в Lab2.
 
 ## Аудит
 
