@@ -7,32 +7,34 @@ sequenceDiagram
     participant Payment
     participant Ticket
 
-    Note over PaymentController,Booking: amount, seatId and unitPrice are message data from the scenario context.
-    Note over Booking,Ticket: Lab1 does not model fixed Booking price or a Booking-Seat link.
+    Note over PaymentController,Booking: Payment data comes from Booking.
 
-    Customer->>PaymentController: payBooking(bookingId, amount, seatId, unitPrice)
+    Customer->>PaymentController: payBooking(bookingId)
     activate PaymentController
     PaymentController->>Booking: validatePending(bookingId)
     activate Booking
     Booking-->>PaymentController: pendingConfirmed
+    PaymentController->>Booking: getPaymentDetails(bookingId)
+    Booking-->>PaymentController: paymentDetails(fixedPrice, seatId)
 
-    PaymentController->>PaymentService: processPayment(bookingId, amount)
+    PaymentController->>PaymentService: processPayment(bookingId, fixedPrice)
     activate PaymentService
 
     alt paymentConfirmed
         PaymentService-->>PaymentController: paymentConfirmed
-        PaymentController->>Payment: createFinalPayment(bookingId, amount)
+        PaymentController->>Payment: createFinalPayment(bookingId, fixedPrice)
         activate Payment
         Payment-->>PaymentController: paymentCreated(paymentId)
         deactivate Payment
 
-        PaymentController->>Ticket: issueTicket(bookingId, seatId, unitPrice)
+        PaymentController->>Ticket: issueTicket(bookingId, seatId, fixedPrice)
         activate Ticket
         Ticket-->>PaymentController: ticketIssued(ticketId)
         deactivate Ticket
 
         PaymentController-->>Customer: paymentCompleted(ticketId)
     else paymentRejected
+        PaymentService-->>PaymentController: paymentRejected
         PaymentController->>Booking: keepPendingStatus(bookingId)
         Booking-->>PaymentController: pendingPreserved
         PaymentController-->>Customer: paymentFailed()

@@ -8,13 +8,15 @@ sequenceDiagram
     Note over PaymentController,Booking: S-04 starts with a Pending Booking for a free selected seat.
     Note over Booking,PaymentService: No Payment or Ticket is created for a rejected payment attempt.
 
-    Customer->>PaymentController: payBooking(bookingId, amount)
+    Customer->>PaymentController: payBooking(bookingId)
     activate PaymentController
     PaymentController->>Booking: validatePending(bookingId)
     activate Booking
     Booking-->>PaymentController: pendingConfirmed
+    PaymentController->>Booking: getPaymentDetails(bookingId)
+    Booking-->>PaymentController: paymentDetails(fixedPrice, seatId)
 
-    PaymentController->>PaymentService: processPayment(bookingId, amount)
+    PaymentController->>PaymentService: processPayment(bookingId, fixedPrice)
     activate PaymentService
 
     alt paymentRejected
@@ -24,7 +26,7 @@ sequenceDiagram
         PaymentController-->>Customer: paymentFailed()
     else paymentConfirmed
         PaymentService-->>PaymentController: paymentConfirmed
-        PaymentController-->>Customer: paymentCompleted()
+        Note over PaymentController: See S-02 for payment recording and ticket issuance.
     end
     deactivate PaymentService
     deactivate Booking
