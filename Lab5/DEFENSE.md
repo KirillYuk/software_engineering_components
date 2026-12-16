@@ -14,6 +14,8 @@
   - Виправлено в ЛР3-4 комітами [3153353](https://github.com/KirillYuk/software_engineering_components/commit/3153353) та [8473a89](https://github.com/KirillYuk/software_engineering_components/commit/8473a89):
 За критерієм 8 клієнт передає bookingId, а PaymentController отримує ціну й місце бронювання через IBookingService.
 
+Актуальна редакція критерію 8 [d8d578b](https://github.com/KirillYuk/software_engineering_components/commit/d8d578b).
+
 - Дані до оплати. ER-модель ЛР1 не показувала, де зберігалася зафіксована ціна й місце до видачі квитка. Вона також вимагала щонайменше один Ticket для Booking. Ця розбіжність закрита і виправлена
     - Виправлено в ЛР1 комітами [144bfcf](https://github.com/KirillYuk/software_engineering_components/commit/144bfcf) та [8320f48](https://github.com/KirillYuk/software_engineering_components/commit/8320f48): Для критеріїв 8–9 у ЛР1 додано [Booking.fixedPrice і Booking.seatId]
 
@@ -22,7 +24,9 @@
 
 механізм захисту від подвійного резервування Event + Seat залишається відкритим.
 
-[Audit](ai/02-audit-component-diagram.md) 
+[Початковий аудит](ai/02-audit-component-diagram.md)
+
+[Фінальна перевірка](ai/04-final-cross-lab-review.md)
 
 ## Ключове рішення — які альтернативи зважив і чому обрав цю (ADR):
 
