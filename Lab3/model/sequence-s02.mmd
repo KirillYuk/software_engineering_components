@@ -1,0 +1,44 @@
+sequenceDiagram
+    autonumber
+    actor Customer
+    participant PaymentController
+    participant Booking
+    participant PaymentService as "Payment Service"
+    participant Payment
+    participant Ticket
+
+    Note over PaymentController,Booking: Payment data comes from Booking.
+
+    Customer->>PaymentController: payBooking(bookingId)
+    activate PaymentController
+    PaymentController->>Booking: validatePending(bookingId)
+    activate Booking
+    Booking-->>PaymentController: pendingConfirmed
+    PaymentController->>Booking: getPaymentDetails(bookingId)
+    Booking-->>PaymentController: paymentDetails(fixedPrice, seatId)
+
+    PaymentController->>PaymentService: processPayment(bookingId, fixedPrice)
+    activate PaymentService
+
+    alt paymentConfirmed
+        PaymentService-->>PaymentController: paymentConfirmed
+        PaymentController->>Payment: createFinalPayment(bookingId, fixedPrice)
+        activate Payment
+        Payment-->>PaymentController: paymentCreated(paymentId)
+        deactivate Payment
+
+        PaymentController->>Ticket: issueTicket(bookingId, seatId, fixedPrice)
+        activate Ticket
+        Ticket-->>PaymentController: ticketIssued(ticketId)
+        deactivate Ticket
+
+        PaymentController-->>Customer: paymentCompleted(ticketId)
+    else paymentRejected
+        PaymentService-->>PaymentController: paymentRejected
+        PaymentController->>Booking: keepPendingStatus(bookingId)
+        Booking-->>PaymentController: pendingPreserved
+        PaymentController-->>Customer: paymentFailed()
+    end
+    deactivate PaymentService
+    deactivate Booking
+    deactivate PaymentController
