@@ -1,0 +1,72 @@
+@startuml
+title Компоненти системи бронювання квитків
+top to bottom direction
+skinparam componentStyle uml2
+skinparam shadowing false
+skinparam nodesep 72
+skinparam ranksep 34
+skinparam defaultFontName DejaVu Sans
+skinparam ArrowColor #475569
+skinparam componentBackgroundColor #EFF6FF
+skinparam componentBorderColor #2563EB
+skinparam interfaceBackgroundColor #FFFFFF
+skinparam interfaceBorderColor #475569
+
+rectangle "Система бронювання квитків" as TicketSystem #F8FAFC {
+    component "Web UI" as WebUI
+    interface "IBackendAPI" as BackendContract
+    component "Backend API" as BackendAPI
+
+    interface "IEventService" as EventContract
+    interface "IBookingService" as BookingContract
+    interface "IPaymentController" as PaymentContract
+    interface "ITicketService" as TicketContract
+
+    component "Event Service" as EventService
+    component "Booking Service" as BookingService
+    component "PaymentController" as PaymentController
+    component "Ticket Service" as TicketService
+
+    interface "IDataAccess" as DataContract
+    component "Data Access" as DataAccess
+    interface "IDatabase" as DatabaseContract
+    database "Database" as Database
+}
+
+interface "IPaymentGateway" as GatewayContract
+component "Payment Service\n(зовнішній)" as PaymentService #FFF7ED
+
+WebUI ..> BackendContract
+BackendContract -- BackendAPI
+
+BackendAPI ..> EventContract
+EventContract -- EventService
+
+BackendAPI ..> BookingContract
+PaymentController .left.> BookingContract
+BookingContract -- BookingService
+
+BackendAPI ..> PaymentContract
+PaymentContract -- PaymentController
+
+BackendAPI ..> TicketContract
+PaymentController .right.> TicketContract
+TicketContract -- TicketService
+
+EventService ..> DataContract
+BookingService ..> DataContract
+PaymentController ..> DataContract
+TicketService ..> DataContract
+DataContract -- DataAccess
+
+DataAccess ..> DatabaseContract
+DatabaseContract -- Database
+
+PaymentController .right.> GatewayContract
+GatewayContract -- PaymentService
+
+legend bottom
+  Суцільна лінія з'єднує інтерфейс із постачальником (provided).
+  Пунктирна стрілка веде від споживача до інтерфейсу (required).
+endlegend
+@enduml
