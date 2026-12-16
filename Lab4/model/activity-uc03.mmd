@@ -4,8 +4,8 @@ flowchart TD
 
     subgraph customer[Customer]
         direction TB
-        initialRequest["payBooking(bookingId, amount, seatId, unitPrice)"]
-        retryRequest["retryPayment(bookingId, amount, seatId, unitPrice)"]
+        initialRequest["payBooking(bookingId)"]
+        retryRequest["retryPayment(bookingId)"]
         initialResult["paymentCompleted(ticketId)"]
         retryResult["retryPaymentCompleted(ticketId)"]
         failedResult["paymentFailed()"]
@@ -16,9 +16,10 @@ flowchart TD
         direction TB
         initialToBooking["validatePending(bookingId)"]
         retryToBooking["validatePending(bookingId)"]
-        retryWindow["checkPaymentWindow(bookingId, createdAt)"]
+        retryWindow["checkPaymentWindow(bookingId)"]
         retryAllowed{Booking має статус Pending і його вік < 15 хвилин?}
-        sendPayment["processPayment(bookingId, amount)"]
+        loadDetails["getPaymentDetails(bookingId)"]
+        sendPayment["processPayment(bookingId, fixedPrice)"]
         responseConfirmed["paymentConfirmed"]
         responseRejected["paymentRejected"]
         responseNoReply["Відповідь не отримана (proposed, not defined in Lab2)"]
@@ -33,6 +34,7 @@ flowchart TD
         initialPending["pendingConfirmed"]
         retryPending["pendingConfirmed"]
         windowResult["paymentWindowResult"]
+        paymentDetails["paymentDetails(fixedPrice, seatId)"]
         pendingPreserved["pendingPreserved"]
     end
 
@@ -43,8 +45,8 @@ flowchart TD
     end
 
     fork((fork))
-    createPayment["Create final Payment(bookingId, amount)"]
-    issueTicket["Issue Ticket(bookingId, seatId, unitPrice)"]
+    createPayment["Create final Payment(bookingId, fixedPrice)"]
+    issueTicket["Issue Ticket(bookingId, seatId, fixedPrice)"]
     join((join))
     endInitial(((End)))
     endRetry(((End)))
@@ -58,7 +60,7 @@ flowchart TD
 
     initialRequest --> initialToBooking
     initialToBooking --> initialPending
-    initialPending --> sendPayment
+    initialPending --> loadDetails
 
     retryRequest --> retryToBooking
     retryToBooking --> retryPending
@@ -67,7 +69,10 @@ flowchart TD
     windowResult --> retryAllowed
     retryAllowed -->|Ні| retryTimeout
     retryTimeout --> endTimeout
-    retryAllowed -->|Так| sendPayment
+    retryAllowed -->|Так| loadDetails
+
+    loadDetails --> paymentDetails
+    paymentDetails --> sendPayment
 
     sendPayment --> processPayment
     processPayment --> serviceResult
